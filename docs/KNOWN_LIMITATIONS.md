@@ -29,3 +29,4 @@
 21. `SupportButton` প্রথমে ৪০dp উঁচু ছিল (compact density) ও accessibility tap-target (৪৮dp) টেস্টে আসল CI-তে ব্যর্থ হয়েছিল; v7-এ ৪৮dp।
 22. **Hero-tag সংঘর্ষ (আসল ত্রুটি, v7-এ ধরা পড়েছিল):** `IndexedStack` সব ট্যাব জীবিত রাখে; দুই ট্যাবে ডিফল্ট-tag-এর `FloatingActionButton` থাকায় যেকোনো পাতা খোলার সময় Flutter assertion দেয় (Mail-এর ৯টি widget-টেস্ট ভেঙেছিল; Drive-এও একই কাঠামো)। v8: সব FAB-এ `heroTag: null`।
 23. Drive-এর widget-টেস্টের ব্যর্থতার বিবরণ আমি দেখিনি (পেস্টে শুধু Mail-এর ছিল); একই কারণ ধরে ঠিক করা হয়েছে — সবুজ না হলে ব্যর্থ test-এর নাম পাঠান।
+24. **v8-লগ:** Drive ১১/১২ ও Mail ১১/১৩ widget-টেস্ট পাস; বাকি ৩টি ছিল **টেস্টের ভুল** (অলস `ListView`-এর নিচের সারি তখনো তৈরি হয়নি; পর্দার বাইরের বোতামে tap) — v9-এ `scrollUntilVisible`/`ensureVisible`। অ্যাপ-কোডে কোনো বদল লাগেনি।
