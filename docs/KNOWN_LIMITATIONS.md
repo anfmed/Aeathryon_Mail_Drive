@@ -27,3 +27,5 @@
 19. সর্বশেষ আসল CI-রানে **`aethryon_store` টেস্ট-ফাইল লোড হয়নি** (`loading test/store_test.dart (failed)`, ত্রুটি-বার্তা পেস্টে ছিল না; `dart analyze` পরিষ্কার ছিল)। সন্দেহ: `sqlite3` build-hook। এখন `-r expanded` রিপোর্টার চালু — পরের রানের লগ লাগবে।
 20. **v6-এ `git pull -X ours` দিয়ে merge করায় দুই অ্যাপের `main.dart` ভেঙেছিল** (`Expected to find ')'`) — আমার সংস্করণ সিনট্যাক্সে ঠিক ছিল, কিন্তু `format`-এর commit-এর সঙ্গে মিশে গিয়েছিল। এখন নিয়ম: আগে `pull`, তারপর ZIP overwrite (`USER_ACTION_CHECKLIST.md` §০)।
 21. `SupportButton` প্রথমে ৪০dp উঁচু ছিল (compact density) ও accessibility tap-target (৪৮dp) টেস্টে আসল CI-তে ব্যর্থ হয়েছিল; v7-এ ৪৮dp।
+22. **Hero-tag সংঘর্ষ (আসল ত্রুটি, v7-এ ধরা পড়েছিল):** `IndexedStack` সব ট্যাব জীবিত রাখে; দুই ট্যাবে ডিফল্ট-tag-এর `FloatingActionButton` থাকায় যেকোনো পাতা খোলার সময় Flutter assertion দেয় (Mail-এর ৯টি widget-টেস্ট ভেঙেছিল; Drive-এও একই কাঠামো)। v8: সব FAB-এ `heroTag: null`।
+23. Drive-এর widget-টেস্টের ব্যর্থতার বিবরণ আমি দেখিনি (পেস্টে শুধু Mail-এর ছিল); একই কারণ ধরে ঠিক করা হয়েছে — সবুজ না হলে ব্যর্থ test-এর নাম পাঠান।
