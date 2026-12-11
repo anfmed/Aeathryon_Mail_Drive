@@ -3,11 +3,30 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 const clients = [
-  SwitcherClient(id: 'google', label: 'Google', icon: Icons.mail, accounts: [SwitcherAccount('g1', 'a@gmail.com'), SwitcherAccount('g2', 'b@gmail.com')]),
-  SwitcherClient(id: 'yahoo', label: 'Yahoo', icon: Icons.mail_outline, accounts: [SwitcherAccount('y1', 'c@yahoo.com')]),
+  SwitcherClient(
+    id: 'google',
+    label: 'Google',
+    icon: Icons.mail,
+    accounts: [
+      SwitcherAccount('g1', 'a@gmail.com'),
+      SwitcherAccount('g2', 'b@gmail.com'),
+    ],
+  ),
+  SwitcherClient(
+    id: 'yahoo',
+    label: 'Yahoo',
+    icon: Icons.mail_outline,
+    accounts: [SwitcherAccount('y1', 'c@yahoo.com')],
+  ),
 ];
 
-Widget host({String? client = 'google', String? account = 'g1', bool all = false, bool showAll = true, List<String>? log}) {
+Widget host({
+  String? client = 'google',
+  String? account = 'g1',
+  bool all = false,
+  bool showAll = true,
+  List<String>? log,
+}) {
   final l = log ?? <String>[];
   return MaterialApp(
     home: Scaffold(
@@ -28,7 +47,9 @@ Widget host({String? client = 'google', String? account = 'g1', bool all = false
 }
 
 void main() {
-  testWidgets('shows every client with its account count, plus All and Add', (t) async {
+  testWidgets('shows every client with its account count, plus All and Add', (
+    t,
+  ) async {
     await t.pumpWidget(host());
     expect(find.text('Google (2)'), findsOneWidget);
     expect(find.text('Yahoo (1)'), findsOneWidget);
@@ -36,15 +57,22 @@ void main() {
     expect(find.text('Add'), findsOneWidget);
   });
 
-  testWidgets('the account row appears only for a client with 2+ accounts', (t) async {
+  testWidgets('the account row appears only for a client with 2+ accounts', (
+    t,
+  ) async {
     await t.pumpWidget(host());
     expect(find.text('a@gmail.com'), findsOneWidget);
     expect(find.text('b@gmail.com'), findsOneWidget);
     await t.pumpWidget(host(client: 'yahoo', account: 'y1'));
-    expect(find.text('c@yahoo.com'), findsNothing); // a single account needs no second row
+    expect(
+      find.text('c@yahoo.com'),
+      findsNothing,
+    ); // a single account needs no second row
   });
 
-  testWidgets('one tap switches client, account, All, and starts Add', (t) async {
+  testWidgets('one tap switches client, account, All, and starts Add', (
+    t,
+  ) async {
     final log = <String>[];
     await t.pumpWidget(host(log: log));
     await t.tap(find.byKey(const Key('client_yahoo')));
@@ -54,14 +82,19 @@ void main() {
     expect(log, ['client:yahoo', 'account:google/g2', 'all', 'add']);
   });
 
-  testWidgets('"All" hides the account row and is hidden when showAll is false', (t) async {
-    await t.pumpWidget(host(all: true));
-    expect(find.text('a@gmail.com'), findsNothing);
-    await t.pumpWidget(host(showAll: false));
-    expect(find.text('All inboxes'), findsNothing);
-  });
+  testWidgets(
+    '"All" hides the account row and is hidden when showAll is false',
+    (t) async {
+      await t.pumpWidget(host(all: true));
+      expect(find.text('a@gmail.com'), findsNothing);
+      await t.pumpWidget(host(showAll: false));
+      expect(find.text('All inboxes'), findsNothing);
+    },
+  );
 
-  testWidgets('accessibility: every chip is at least 48dp and labelled', (t) async {
+  testWidgets('accessibility: every chip is at least 48dp and labelled', (
+    t,
+  ) async {
     final h = t.ensureSemantics();
     await t.pumpWidget(host());
     await expectLater(t, meetsGuideline(androidTapTargetGuideline));

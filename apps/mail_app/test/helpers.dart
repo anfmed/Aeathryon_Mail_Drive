@@ -14,9 +14,13 @@ import 'package:mail_imap/mail_imap.dart';
 class SeededStore implements SecureStore {
   final Map<String, String> m;
   SeededStore(this.m);
-  factory SeededStore.mail({bool welcomeDone = true, bool showDemo = false}) => SeededStore({
+  factory SeededStore.mail({bool welcomeDone = true, bool showDemo = false}) =>
+      SeededStore({
         if (welcomeDone || showDemo)
-          'aethryon.mail.settings': jsonEncode({if (welcomeDone) 'welcomeDone': true, if (showDemo) 'showDemo': true}),
+          'aethryon.mail.settings': jsonEncode({
+            if (welcomeDone) 'welcomeDone': true,
+            if (showDemo) 'showDemo': true,
+          }),
       });
   @override
   Future<String?> read(String key) async => m[key];
@@ -48,11 +52,23 @@ class FakeInfo implements AppInfo {
 }
 
 /// Every "server" is an in-memory mailbox holding one message named after the account.
-MailTransport memoryFactory(ImapSmtpConfig c, Future<String> Function() secret, {required bool useOAuth}) {
+MailTransport memoryFactory(
+  ImapSmtpConfig c,
+  Future<String> Function() secret, {
+  required bool useOAuth,
+}) {
   final t = MemoryMailTransport(capabilities: 'IMAP4rev1 CONDSTORE');
-  t.addFolder('INBOX', uidValidity: 1, messages: [
-    HeaderInfo(uid: 1, subject: 'Hello ${c.username}', dateUtc: DateTime.utc(2026, 1, 1 + c.username.codeUnitAt(0) % 27)),
-  ]);
+  t.addFolder(
+    'INBOX',
+    uidValidity: 1,
+    messages: [
+      HeaderInfo(
+        uid: 1,
+        subject: 'Hello ${c.username}',
+        dateUtc: DateTime.utc(2026, 1, 1 + c.username.codeUnitAt(0) % 27),
+      ),
+    ],
+  );
   t.setBody('INBOX', 1, text: 'Body of ${c.username}');
   return t;
 }
@@ -80,8 +96,14 @@ MailServices testServices({
     verifyLogin: acceptUnlessWrong,
     transportFactory: memoryFactory,
     brand: BrandServices.create(
-        store: st, opener: op, httpClient: client, info: FakeInfo(),
-        linksCacheKey: 'aethryon.mail.links', ausBaseUrl: '', appId: 'com.aethryon.mail_app'),
+      store: st,
+      opener: op,
+      httpClient: client,
+      info: FakeInfo(),
+      linksCacheKey: 'aethryon.mail.links',
+      ausBaseUrl: '',
+      appId: 'com.aethryon.mail_app',
+    ),
   );
 }
 
@@ -90,11 +112,24 @@ Future<SeededStore> multiAccountStore() async {
   final store = SeededStore.mail();
   final v = AccountVault(store, 'aethryon.mail');
   Future<void> add(String id, String email, String client) => v.save(
-      AccountRecord(id: id, kind: 'imap', label: email, settings: {
-        'profile': 'generic_imap', 'client': client, 'username': email, 'imapHost': 'imap.x.test', 'imapPort': '993',
-        'smtpHost': 'smtp.x.test', 'smtpPort': '465', 'smtpSecure': 'true', 'auth': 'password',
-      }),
-      secret: 'pw');
+    AccountRecord(
+      id: id,
+      kind: 'imap',
+      label: email,
+      settings: {
+        'profile': 'generic_imap',
+        'client': client,
+        'username': email,
+        'imapHost': 'imap.x.test',
+        'imapPort': '993',
+        'smtpHost': 'smtp.x.test',
+        'smtpPort': '465',
+        'smtpSecure': 'true',
+        'auth': 'password',
+      },
+    ),
+    secret: 'pw',
+  );
   await add('g1', 'a@gmail.com', 'google');
   await add('g2', 'b@gmail.com', 'google');
   await add('y1', 'c@yahoo.com', 'yahoo');

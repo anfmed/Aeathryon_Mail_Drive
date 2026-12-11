@@ -11,7 +11,9 @@ String? normalizeWebDavUrl(String input, String username) {
   if (u.path.isEmpty || u.path == '/') {
     final user = username.trim();
     if (user.isEmpty) return null;
-    out = u.replace(path: '/remote.php/dav/files/${Uri.encodeComponent(user)}/').toString();
+    out = u
+        .replace(path: '/remote.php/dav/files/${Uri.encodeComponent(user)}/')
+        .toString();
   }
   if (!out.endsWith('/')) out = '$out/';
   return validateServerUrl(out) == null ? out : null;
@@ -23,10 +25,16 @@ String? validateServerUrl(String input) {
   final s = input.trim();
   if (s.isEmpty) return 'Enter the server address.';
   final u = Uri.tryParse(s);
-  if (u == null || !u.hasScheme || u.host.isEmpty) return 'This is not a valid web address.';
-  final local = u.host == 'localhost' || u.host == '127.0.0.1' || u.host == '::1' || u.host == '[::1]';
+  if (u == null || !u.hasScheme || u.host.isEmpty)
+    return 'This is not a valid web address.';
+  final local =
+      u.host == 'localhost' ||
+      u.host == '127.0.0.1' ||
+      u.host == '::1' ||
+      u.host == '[::1]';
   if (u.scheme == 'https') return null;
   if (u.scheme == 'http' && local) return null;
-  if (u.scheme == 'http') return 'Use https:// — passwords must not travel unencrypted.';
+  if (u.scheme == 'http')
+    return 'Use https:// — passwords must not travel unencrypted.';
   return 'Only https:// addresses are supported.';
 }

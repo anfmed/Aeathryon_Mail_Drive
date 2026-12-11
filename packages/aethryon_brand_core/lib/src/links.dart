@@ -1,5 +1,6 @@
 import 'dart:async';
 import 'dart:convert';
+
 import 'package:aethryon_platform/aethryon_platform.dart';
 import 'package:http/http.dart' as http;
 
@@ -8,7 +9,10 @@ class AppLinks {
   final String supportUrl;
   const AppLinks({required this.getInTouchUrl, required this.supportUrl});
   @override
-  bool operator ==(Object o) => o is AppLinks && o.getInTouchUrl == getInTouchUrl && o.supportUrl == supportUrl;
+  bool operator ==(Object o) =>
+      o is AppLinks &&
+      o.getInTouchUrl == getInTouchUrl &&
+      o.supportUrl == supportUrl;
   @override
   int get hashCode => Object.hash(getInTouchUrl, supportUrl);
 }
@@ -26,9 +30,15 @@ const defaultAusBaseUrl = 'https://aus-update-server.anfat-ahmed.workers.dev';
 /// range, not a single-label or .local/.internal name.
 bool isPublicHost(String host) {
   final h = host.toLowerCase();
-  if (h.isEmpty || h == 'localhost' || h.endsWith('.local') || h.endsWith('.internal') || h.endsWith('.localhost')) return false;
+  if (h.isEmpty ||
+      h == 'localhost' ||
+      h.endsWith('.local') ||
+      h.endsWith('.internal') ||
+      h.endsWith('.localhost'))
+    return false;
   if (!h.contains('.') && !h.contains(':')) return false;
-  final v4 = RegExp(r'^(\d{1,3})\.(\d{1,3})\.(\d{1,3})\.(\d{1,3})$').firstMatch(h);
+  final v4 = RegExp(r'^(\d{1,3})\.(\d{1,3})\.(\d{1,3})\.(\d{1,3})$')
+      .firstMatch(h);
   if (v4 != null) {
     final a = int.parse(v4[1]!), b = int.parse(v4[2]!);
     if (a == 10 || a == 127 || a == 0 || a >= 224) return false;
@@ -47,7 +57,11 @@ bool isSafeHttpsUrl(String? s) {
   final t = s.trim();
   if (t.isEmpty || t.length > 2048 || RegExp(r'\s').hasMatch(t)) return false;
   final u = Uri.tryParse(t);
-  return u != null && u.scheme == 'https' && u.host.isNotEmpty && u.userInfo.isEmpty && isPublicHost(u.host);
+  return u != null &&
+      u.scheme == 'https' &&
+      u.host.isNotEmpty &&
+      u.userInfo.isEmpty &&
+      isPublicHost(u.host);
 }
 
 class LinkDocument {
@@ -68,8 +82,12 @@ LinkDocument? parseLinkDocument(Object? json, {int storedVersion = 0}) {
   if (l is! Map) return null;
   final g = l['get_in_touch_url'];
   final s = l['support_url'];
-  if (g is! String || s is! String || !isSafeHttpsUrl(g) || !isSafeHttpsUrl(s)) return null;
-  return LinkDocument(v, AppLinks(getInTouchUrl: g.trim(), supportUrl: s.trim()));
+  if (g is! String || s is! String || !isSafeHttpsUrl(g) || !isSafeHttpsUrl(s))
+    return null;
+  return LinkDocument(
+    v,
+    AppLinks(getInTouchUrl: g.trim(), supportUrl: s.trim()),
+  );
 }
 
 /// Single source of truth for Get In Touch / Support (docs/central-links.md, "Client requirements").
@@ -81,7 +99,8 @@ class LinkConfigService {
   final DateTime Function() _now;
   final Duration ttl;
   final Duration timeout;
-  final StreamController<AppLinks> _changes = StreamController<AppLinks>.broadcast();
+  final StreamController<AppLinks> _changes =
+      StreamController<AppLinks>.broadcast();
   AppLinks _links = defaultLinks;
   int _version = 0;
   String? _etag;
@@ -94,9 +113,9 @@ class LinkConfigService {
     DateTime Function()? now,
     this.ttl = const Duration(hours: 6),
     this.timeout = const Duration(seconds: 10),
-  })  : _cache = cache,
-        _client = client,
-        _now = now ?? (() => DateTime.now().toUtc());
+  }) : _cache = cache,
+       _client = client,
+       _now = now ?? (() => DateTime.now().toUtc());
 
   /// Read at the moment the user taps a button (never cached by the UI).
   AppLinks get links => _links;
@@ -120,12 +139,12 @@ class LinkConfigService {
   }
 
   Future<void> _save() => _cache.save({
-        'getInTouchUrl': _links.getInTouchUrl,
-        'supportUrl': _links.supportUrl,
-        'configVersion': _version,
-        'etag': _etag,
-        'fetchedAt': _fetchedAt?.toIso8601String(),
-      });
+    'getInTouchUrl': _links.getInTouchUrl,
+    'supportUrl': _links.supportUrl,
+    'configVersion': _version,
+    'etag': _etag,
+    'fetchedAt': _fetchedAt?.toIso8601String(),
+  });
 
   /// At most every [ttl]; conditional (If-None-Match); returns true when the links changed. Never throws.
   Future<bool> refresh({bool force = false}) async {
@@ -135,17 +154,26 @@ class LinkConfigService {
     try {
       final b = baseUrl.trim();
       final uri = Uri.parse(b.endsWith('/') ? '${b}v1/links' : '$b/v1/links');
-      final resp = await _client.get(uri, headers: {
-        'Accept': 'application/json',
-        if (_etag != null) 'If-None-Match': _etag!,
-      }).timeout(timeout);
+      final resp = await _client
+          .get(
+            uri,
+            headers: {
+              'Accept': 'application/json',
+              if (_etag != null) 'If-None-Match': _etag!,
+            },
+          )
+          .timeout(timeout);
       if (resp.statusCode == 304) {
         _fetchedAt = _now();
         await _save();
         return false;
       }
-      if (resp.statusCode != 200 || resp.bodyBytes.length > maxBodyBytes) return false;
-      final doc = parseLinkDocument(jsonDecode(utf8.decode(resp.bodyBytes)), storedVersion: _version);
+      if (resp.statusCode != 200 || resp.bodyBytes.length > maxBodyBytes)
+        return false;
+      final doc = parseLinkDocument(
+        jsonDecode(utf8.decode(resp.bodyBytes)),
+        storedVersion: _version,
+      );
       if (doc == null) return false; // keep the previous copy and continue
       final changed = doc.links != _links;
       _links = doc.links;

@@ -1,5 +1,6 @@
 import 'dart:convert';
 import 'dart:math';
+
 import 'package:crypto/crypto.dart';
 
 export 'src/oauth.dart';
@@ -54,9 +55,10 @@ class TokenSet {
     this.idToken,
   });
 
-  bool needsRefresh(DateTime nowUtc,
-          {Duration skew = const Duration(seconds: 60)}) =>
-      !nowUtc.add(skew).isBefore(expiresAtUtc);
+  bool needsRefresh(
+    DateTime nowUtc, {
+    Duration skew = const Duration(seconds: 60),
+  }) => !nowUtc.add(skew).isBefore(expiresAtUtc);
 
   /// Never prints secrets.
   @override
@@ -64,20 +66,20 @@ class TokenSet {
       'TokenSet(expires: ${expiresAtUtc.toIso8601String()}, scopes: $scopes)';
 
   Map<String, Object?> toJson() => {
-        'a': accessToken,
-        'r': refreshToken,
-        'e': expiresAtUtc.toIso8601String(),
-        's': scopes,
-        'i': idToken,
-      };
+    'a': accessToken,
+    'r': refreshToken,
+    'e': expiresAtUtc.toIso8601String(),
+    's': scopes,
+    'i': idToken,
+  };
 
   factory TokenSet.fromJson(Map<String, Object?> j) => TokenSet(
-        accessToken: j['a'] as String,
-        refreshToken: j['r'] as String?,
-        expiresAtUtc: DateTime.parse(j['e'] as String).toUtc(),
-        scopes: (j['s'] as List?)?.cast<String>() ?? const [],
-        idToken: j['i'] as String?,
-      );
+    accessToken: j['a'] as String,
+    refreshToken: j['r'] as String?,
+    expiresAtUtc: DateTime.parse(j['e'] as String).toUtc(),
+    scopes: (j['s'] as List?)?.cast<String>() ?? const [],
+    idToken: j['i'] as String?,
+  );
 }
 
 /// Implementations MUST persist via the OS secure store only (never plain files/DB).

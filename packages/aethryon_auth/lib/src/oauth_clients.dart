@@ -4,7 +4,11 @@ class OAuthClients {
   final String googleClientId;
   final String googleClientSecret; // Google "Desktop app" clients still require it; it is not confidential
   final String microsoftClientId;
-  const OAuthClients({this.googleClientId = '', this.googleClientSecret = '', this.microsoftClientId = ''});
+  const OAuthClients({
+    this.googleClientId = '',
+    this.googleClientSecret = '',
+    this.microsoftClientId = '',
+  });
 
   static const fromBuild = OAuthClients(
     googleClientId: String.fromEnvironment('GOOGLE_CLIENT_ID'),
