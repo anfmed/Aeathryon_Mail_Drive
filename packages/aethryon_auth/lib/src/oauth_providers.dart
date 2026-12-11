@@ -5,7 +5,6 @@ class OAuthProviderConfig {
   final Uri tokenEndpoint;
   final List<String> scopes;
   final Map<String, String> extraAuthParams;
-
   /// Scope strings backed by a Phase-0 primary source (S-ids). Endpoint URLs are
   /// from general knowledge and NOT yet verified against official pages.
   final List<String> scopeSources;
@@ -27,28 +26,22 @@ final oauthProviders = <OAuthProviderConfig>[
   OAuthProviderConfig(
     id: 'microsoft_mail',
     displayName: 'Outlook / Microsoft 365 (mail)',
-    authEndpoint: Uri.parse(
-      'https://login.microsoftonline.com/common/oauth2/v2.0/authorize',
-    ),
-    tokenEndpoint: Uri.parse(
-      'https://login.microsoftonline.com/common/oauth2/v2.0/token',
-    ),
+    authEndpoint: Uri.parse('https://login.microsoftonline.com/common/oauth2/v2.0/authorize'),
+    tokenEndpoint: Uri.parse('https://login.microsoftonline.com/common/oauth2/v2.0/token'),
     scopes: const [
       'https://outlook.office.com/IMAP.AccessAsUser.All',
       'https://outlook.office.com/SMTP.Send',
       'offline_access',
+      'openid',
+      'email',
     ],
     scopeSources: const ['S09'],
   ),
   OAuthProviderConfig(
     id: 'microsoft_onedrive',
     displayName: 'OneDrive',
-    authEndpoint: Uri.parse(
-      'https://login.microsoftonline.com/common/oauth2/v2.0/authorize',
-    ),
-    tokenEndpoint: Uri.parse(
-      'https://login.microsoftonline.com/common/oauth2/v2.0/token',
-    ),
+    authEndpoint: Uri.parse('https://login.microsoftonline.com/common/oauth2/v2.0/authorize'),
+    tokenEndpoint: Uri.parse('https://login.microsoftonline.com/common/oauth2/v2.0/token'),
     scopes: const ['Files.ReadWrite', 'offline_access'],
     scopeSources: const ['S11'],
   ),
@@ -57,7 +50,7 @@ final oauthProviders = <OAuthProviderConfig>[
     displayName: 'Gmail',
     authEndpoint: Uri.parse('https://accounts.google.com/o/oauth2/v2/auth'),
     tokenEndpoint: Uri.parse('https://oauth2.googleapis.com/token'),
-    scopes: const ['https://mail.google.com/'],
+    scopes: const ['https://mail.google.com/', 'openid', 'email'],
     extraAuthParams: const {'access_type': 'offline', 'prompt': 'consent'},
     scopeSources: const ['S04'],
   ),
@@ -66,7 +59,7 @@ final oauthProviders = <OAuthProviderConfig>[
     displayName: 'Google Drive',
     authEndpoint: Uri.parse('https://accounts.google.com/o/oauth2/v2/auth'),
     tokenEndpoint: Uri.parse('https://oauth2.googleapis.com/token'),
-    scopes: const ['https://www.googleapis.com/auth/drive'],
+    scopes: const ['https://www.googleapis.com/auth/drive', 'openid', 'email'],
     extraAuthParams: const {'access_type': 'offline', 'prompt': 'consent'},
     scopeSources: const ['S01', 'S02'],
   ),

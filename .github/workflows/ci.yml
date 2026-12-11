@@ -113,10 +113,18 @@ jobs:
       - name: Build
         shell: bash
         working-directory: apps/${{ matrix.app }}
+        env:
+          GOOGLE_CLIENT_ID: ${{ vars.GOOGLE_CLIENT_ID }}
+          GOOGLE_CLIENT_SECRET: ${{ vars.GOOGLE_CLIENT_SECRET }}
+          MS_CLIENT_ID: ${{ vars.MS_CLIENT_ID }}
         run: |
           flutter pub get
-          # AUS_BASE_URL = repository VARIABLE (Settings > Secrets and variables > Actions > Variables); empty = defaults/cache only
-          ${{ matrix.cmd }} --build-number=${{ github.run_number }} --dart-define=AUS_BASE_URL=${{ vars.AUS_BASE_URL }} --dart-define=AUS_APP_ID=com.aethryon.${{ matrix.app }}
+          # Optional repository VARIABLES (Settings > Secrets and variables > Actions > Variables): GOOGLE_CLIENT_ID, GOOGLE_CLIENT_SECRET, MS_CLIENT_ID
+          DEFS=()
+          [ -n "$GOOGLE_CLIENT_ID" ] && DEFS+=("--dart-define=GOOGLE_CLIENT_ID=$GOOGLE_CLIENT_ID")
+          [ -n "$GOOGLE_CLIENT_SECRET" ] && DEFS+=("--dart-define=GOOGLE_CLIENT_SECRET=$GOOGLE_CLIENT_SECRET")
+          [ -n "$MS_CLIENT_ID" ] && DEFS+=("--dart-define=MS_CLIENT_ID=$MS_CLIENT_ID")
+          ${{ matrix.cmd }} --build-number=${{ github.run_number }} --dart-define=AUS_APP_ID=com.aethryon.${{ matrix.app }} ${DEFS[@]+"${DEFS[@]}"}
       - name: Sign APKs (only when keystore secrets exist)
         if: matrix.target == 'android'
         shell: bash

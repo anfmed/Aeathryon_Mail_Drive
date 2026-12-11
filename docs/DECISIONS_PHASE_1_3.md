@@ -92,3 +92,16 @@ Local-only অ্যাপের CASA-ছাড় আছে কি না (S26 
 | 059 | **Feedback:** Settings-এ "Send feedback" (welcome-এ নয়); `POST {AUS}/v1/feedback` মালিকের দেওয়া চুক্তি অনুযায়ী (source=অ্যাপ-id, message ৩–২০০০, category, ঐচ্ছিক contact, appVersion, platform, `website:""`); ২০২⇒ধন্যবাদ+টেক্সট মোছা, ব্যর্থ/৪২৯⇒টেক্সট রাখা; **কোনো device-id/IP নয়** | G6 | `AUS_APP_ID` ডিফল্ট `com.aethryon.drive_app` / `com.aethryon.mail_app` — আপনার অ্যাপ-id আলাদা হলে বদলান |
 | 060 | **Logo:** আপনার আপলোড করা অফিসিয়াল PNG, অনুপাত ১:১ অক্ষুণ্ণ, `1254px → 640px` (১,০৯২ KB → ২৭৬ KB, আকার-লক্ষ্যের জন্য); সাদা গোলাকার টাইলে বসে (logo-র পটভূমি হালকা, তাই dark theme-এও বিকৃত হয় না); নিজে কোনো logo বানানো/বদলানো হয়নি | G1 | `packages/aethryon_brand/assets/branding/aethryon_labs_logo.png` |
 | 061 | Credits-কাঠামো `Credits(organization, developers[])` — কোম্পানি ও ব্যক্তি আলাদা; নতুন developer যোগ = তালিকায় এক লাইন | — | — |
+
+---
+# v11: সহজ sign-in, client→account মডেল (মালিকের লক্ষ্য: একাধিক client × একাধিক account, এক-ট্যাপে switch — বাধ্যতামূলক)
+| ADR | সিদ্ধান্ত | লক্ষ্য | টীকা |
+|---|---|---|---|
+| 062 | **মডেল:** *client* (Google, Yahoo, iCloud, Microsoft, Nextcloud/WebDAV, Dropbox…) → প্রতিটির ভেতরে যত খুশি *account*। UI: `ClientAccountSwitcher` — সারি-১ client (+ Mail-এ "All inboxes") ও "Add"; সারি-২ নির্বাচিত client-এর account (২+ হলে)। client বদলালে সর্বশেষ-ব্যবহৃত account-ই ফেরে | মূল লক্ষ্য | MEGA তালিকায় "Coming soon" (সৎভাবে) |
+| 063 | **Mail: "All inboxes"** — সব account-এর inbox তারিখ অনুযায়ী মিশিয়ে; এক account ব্যর্থ হলে সেটির সংরক্ষিত মেইল + ব্যানার, বাকিরা অক্ষত | মূল লক্ষ্য | — |
+| 064 | **Demo লুকানো (ডিফল্ট):** প্রথম পর্দা = আসল sign-in; demo শুধু Settings-এ opt-in | G7 | — |
+| 065 | **Email + password = Thunderbird-ধাঁচ:** ঠিকানা লিখলেই server শনাক্ত (বিল্ট-ইন তালিকা → Mozilla ISP database (শুধু **domain** যায়) → অনুমান); সংরক্ষণের **আগে** আসল সংযোগ-পরীক্ষা; ভুল হলে কিছুই সংরক্ষিত হয় না | G3 | Gmail/Outlook-এ সাধারণ password চলে না — অ্যাপ সেটা আগেই বলে |
+| 066 | **Continue with Google/Microsoft:** অ্যাপ-মালিকের নিজের OAuth client (`--dart-define`, CI Variables); email ঠিকানা `id_token` থেকে — টাইপ লাগে না। ADR-009 (BYO) **সংশোধিত:** Google-এর জন্য বিল্ট-ইন client; Dropbox/OneDrive BYO থাকে (experimental) | G3 | `OWNER_SETUP_GOOGLE.md`; সীমা: unverified-app সতর্কবার্তা, ১০০ user |
+| 067 | **Google Drive adapter** (REST v3, resumable, trash, export-as-PDF)। blind-লেখা → capability `partial`, self-test আছে | G3 + G7 | — |
+| 068 | **Central links = AUS চুক্তি হুবহু** (`schema_version 1`, `config_version` কমবে না, দুই URL-ই বৈধ নইলে পুরো document বাতিল, ETag/304, ≤৮ KiB, public host); AUS URL অ্যাপে বিল্ট-ইন। ADR-055/056-এর "প্রতি-ঘর" নিয়ম **বাতিল** (চুক্তি atomic চায়) | — | মালিকের `central-links.md` |
+| 069 | WebDAV: শুধু server-নাম লিখলে Nextcloud ধরা হয় (`/remote.php/dav/files/<user>/` যোগ); নিজস্ব path থাকলে যেমন আছে | G3 | — |

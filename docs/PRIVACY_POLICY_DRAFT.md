@@ -13,6 +13,10 @@
 
 **Where data goes.** Only to the servers *you* choose (your WebDAV/Nextcloud server, your mail provider, Dropbox, Microsoft, Google), over encrypted connections, to do what you ask. For sign-in with Google, Microsoft or Dropbox you use **your own** app registration (client ID) and sign in in your browser; we never receive your credentials or tokens.
 
+**Automatic mail-server detection.** When you type an email address from a provider the app does not already know, it asks Mozilla's public ISP database (autoconfig.thunderbird.net) for that provider's server names. **Only the part after the @ (the domain) is sent** — never your address, name or password. Known providers (Gmail, iCloud, Yahoo…) need no lookup.
+
+**Links and feedback (Aethryon Update Server).** The app periodically downloads two public web links (Get In Touch, Support) from our server; this request carries no identifier. If you choose "Send feedback", the text you write (and the optional contact you type) is sent to the same server; no device ID or IP address is stored by the app.
+
 **What we do not do.** No tracking, no selling or sharing of data, no remote content in e-mails (images in messages are never loaded; messages are shown as plain text), no background services.
 
 **Optional features.** AI and sync features, if ever added, will be off by default, will say exactly what data leaves your device, and will need your explicit consent.

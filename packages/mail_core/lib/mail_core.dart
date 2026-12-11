@@ -6,3 +6,4 @@ export 'src/transport.dart';
 export 'src/memory_transport.dart';
 export 'src/sync_service.dart';
 export 'src/plain_text.dart';
+export 'src/autoconfig.dart';

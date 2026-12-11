@@ -31,3 +31,13 @@
 23. Drive-এর widget-টেস্টের ব্যর্থতার বিবরণ আমি দেখিনি (পেস্টে শুধু Mail-এর ছিল); একই কারণ ধরে ঠিক করা হয়েছে — সবুজ না হলে ব্যর্থ test-এর নাম পাঠান।
 24. **v8-লগ:** Drive ১১/১২ ও Mail ১১/১৩ widget-টেস্ট পাস; বাকি ৩টি ছিল **টেস্টের ভুল** (অলস `ListView`-এর নিচের সারি তখনো তৈরি হয়নি; পর্দার বাইরের বোতামে tap) — v9-এ `scrollUntilVisible`/`ensureVisible`। অ্যাপ-কোডে কোনো বদল লাগেনি।
 25. **v9-লগ:** `scrollUntilVisible`-এর `scrollable:` ফাইন্ডার দুটি element পেয়েছিল (ListView + Diagnostics-এর `SelectableText`-এর ভেতরের Scrollable) → `Too many elements`; v10-এ `.first`। Gmail-টেস্ট এই লগে পাস করেছে।
+
+## v11 (সহজ sign-in + client→account) — সব অ-কম্পাইলকৃত, অচালিত
+26. **Continue with Google কাজ করবে না যতক্ষণ আপনি `GOOGLE_CLIENT_ID`/`GOOGLE_CLIENT_SECRET` GitHub Variables বসাচ্ছেন না** (`docs/OWNER_SETUP_GOOGLE.md`)। না বসালে অ্যাপ সৎভাবে বলে "not set up" এবং App Password/Nextcloud পথ দেখায়।
+27. **Android-এ loopback-redirect ও Google Desktop-client: UNVERIFIED।** unverified-app সতর্কবার্তা; Testing-মোডে ১০০ user ও ৭-দিনের refresh-মেয়াদ।
+28. `GoogleDriveAdapter` blind-লেখা (Google-এর আসল পাতা পড়িনি); Drive-এ Docs/Sheets শুধু PDF হিসেবে ডাউনলোড হয়।
+29. Mozilla ISP-database lookup-এ ব্যবহারকারীর **ইমেইল-domain** (শুধু domain) বাইরে যায় — Privacy Policy-তে লেখা হয়েছে; বিল্ট-ইন তালিকাভুক্ত provider-এ কোনো নেটওয়ার্ক-কল হয় না।
+30. Mail/Drive "All inboxes"/unified dashboard: Mail-এ আছে; **Drive-এ একত্র তালিকা নেই** (Search সব account-এ খোঁজে)।
+31. Yahoo/AOL/GMX/Zoho/Fastmail-এর বিল্ট-ইন server-নাম সাধারণ জ্ঞান থেকে — প্রথম ব্যবহারে সংযোগ-পরীক্ষা ভুল ধরবে; আসল পাতা মিলিয়ে দেখা হয়নি।
+32. MEGA: নেই (তালিকায় "Coming soon")।
+33. Windows Drive Diagnostics-এ "First frame: n/a" দেখা গেছে (`MEASURED_RESULTS.md`)।

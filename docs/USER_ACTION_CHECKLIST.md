@@ -78,3 +78,12 @@ git pull
 ## F. যা আপনাকে করতে হবে না
 - Android Studio ইনস্টল, Flutter লোকালে ইনস্টল, লোকাল build — প্রয়োজন নেই (CI করে)।
 - কোনো paid সাবস্ক্রিপশন, ক্রেডিট কার্ড — এই ধাপে প্রয়োজন নেই।
+
+## v11 — সহজ sign-in ও multi-account (এই ZIP বসানোর পর)
+1. ☐ §০-এর নিয়মে বসান (আগে `git pull`, তারপর ZIP overwrite, `git add -A`, commit, push) — **`git pull -X ours` নয়**।
+2. ☐ `ci` চালান (অতিরিক্ত পরীক্ষা-সহ) → ব্যর্থ test-এর **নাম + ত্রুটির প্রথম অংশ** পাঠান। (এই ZIP-এ ~৬০টি নতুন/বদলানো widget-test — প্রথম রানে কিছু লাল হওয়া অস্বাভাবিক নয়।)
+3. ☐ **"Continue with Google" চালু করতে:** `docs/OWNER_SETUP_GOOGLE.md` (১৫ মিনিট) — GitHub Variables: `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`। না করলে বাকি সবকিছু (email+password, Nextcloud, switcher) এমনিই চলে।
+4. ☐ ফোনে চেষ্টা: Mail → আপনার Yahoo/iCloud/অন্য email + password (iCloud/Yahoo-তে app-password) → ইনবক্স আসে? দ্বিতীয় account যোগ → উপরের chip-এ switch? "All inboxes"?
+5. ☐ Drive → Nextcloud/WebDAV (শুধু server-নাম + user + password)।
+6. ☐ ফোনের **PSS** সংখ্যা পাঠান (`docs/MEASURED_RESULTS.md`-এর শেষ ধাপ)।
+7. ☐ ✘ **অ্যাপ-আইকন:** আমি দেখেছি অ্যাপ এখনো Flutter-এর ডিফল্ট আইকন ও "Aethryon"-নামে নয়? screenshot-এ নাম ঠিক আছে; আইকন আলাদা কাজ — আপনার logo থেকে বানাতে বললে করব।
