@@ -14,19 +14,34 @@ class MailDb {
   const MailDb({this.store, this.problem, this.recreated = false});
 }
 
-typedef SaveFile = Future<String> Function(FilePlatform files, String name, List<int> bytes);
+typedef SaveFile = Future<String> Function(
+  FilePlatform files,
+  String name,
+  List<int> bytes,
+);
 
 /// Writes an attachment into the downloads folder under a safe, never-overwriting name.
-Future<String> realSaveFile(FilePlatform files, String name, List<int> bytes) async {
+Future<String> realSaveFile(
+  FilePlatform files,
+  String name,
+  List<int> bytes,
+) async {
   final f = uniqueFile(await files.downloadsDir(), name);
   await f.writeAsBytes(bytes);
   return f.path;
 }
 
-typedef TransportFactory = MailTransport Function(ImapSmtpConfig config, Future<String> Function() secret, {required bool useOAuth});
+typedef TransportFactory = MailTransport Function(
+  ImapSmtpConfig config,
+  Future<String> Function() secret, {
+  required bool useOAuth,
+});
 
-MailTransport realTransport(ImapSmtpConfig config, Future<String> Function() secret, {required bool useOAuth}) =>
-    ImapSmtpTransport(config, secret, useOAuth: useOAuth);
+MailTransport realTransport(
+  ImapSmtpConfig config,
+  Future<String> Function() secret, {
+  required bool useOAuth,
+}) => ImapSmtpTransport(config, secret, useOAuth: useOAuth);
 
 /// Really connects and signs in (like Thunderbird's "Done" button) so a typo is caught BEFORE saving.
 Future<void> realVerifyLogin(ImapSmtpConfig config, String password) async {
@@ -46,7 +61,8 @@ class MailServices {
   final Future<MailDb> Function() openDb;
   final BrandServices brand;
   final OAuthClients clients;
-  final Future<void> Function(ImapSmtpConfig config, String password) verifyLogin;
+  final Future<void> Function(ImapSmtpConfig config, String password)
+  verifyLogin;
   final TransportFactory transportFactory;
   final SaveFile saveFile;
   const MailServices({
@@ -65,6 +81,15 @@ class MailServices {
 
 Future<MailDb> openProductionDb(SecureStore store, FilePlatform files) async {
   final dir = await files.appDataDir();
-  final r = await openAppDatabase(store: store, namespace: 'aethryon.mail', path: '$dir/mail.db', schema: mailSchemaV1);
-  return MailDb(store: r.db == null ? null : SqliteMailStore(r.db!), problem: r.problem, recreated: r.recreated);
+  final r = await openAppDatabase(
+    store: store,
+    namespace: 'aethryon.mail',
+    path: '$dir/mail.db',
+    schema: mailSchemaV1,
+  );
+  return MailDb(
+    store: r.db == null ? null : SqliteMailStore(r.db!),
+    problem: r.problem,
+    recreated: r.recreated,
+  );
 }

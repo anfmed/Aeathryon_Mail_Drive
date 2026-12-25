@@ -6,7 +6,13 @@ class _Fake implements MailTransport {
   final sent = <String>[];
   _Fake({this.failSend = false});
   @override
-  Future<void> sendPlain({required String fromName, required String fromAddress, required List<String> to, required String subject, required String body}) async {
+  Future<void> sendPlain({
+    required String fromName,
+    required String fromAddress,
+    required List<String> to,
+    required String subject,
+    required String body,
+  }) async {
     if (failSend) throw StateError('smtp down');
     sent.add(subject);
   }
@@ -16,16 +22,19 @@ class _Fake implements MailTransport {
 }
 
 void main() {
-  test('catalog: ids and domains are unique; every usable entry names its servers', () {
-    expect(mailCatalog.map((e) => e.id).toSet().length, mailCatalog.length);
-    final domains = [for (final e in mailCatalog) ...e.domains];
-    expect(domains.toSet().length, domains.length);
-    for (final e in mailCatalog.where((e) => e.usable && e.id != 'other')) {
-      expect(e.imapHost, isNotEmpty, reason: e.id);
-      expect(e.smtpHost, isNotEmpty, reason: e.id);
-    }
-    expect(mailCatalog.every((e) => e.verification.isNotEmpty), isTrue);
-  });
+  test(
+    'catalog: ids and domains are unique; every usable entry names its servers',
+    () {
+      expect(mailCatalog.map((e) => e.id).toSet().length, mailCatalog.length);
+      final domains = [for (final e in mailCatalog) ...e.domains];
+      expect(domains.toSet().length, domains.length);
+      for (final e in mailCatalog.where((e) => e.usable && e.id != 'other')) {
+        expect(e.imapHost, isNotEmpty, reason: e.id);
+        expect(e.smtpHost, isNotEmpty, reason: e.id);
+      }
+      expect(mailCatalog.every((e) => e.verification.isNotEmpty), isTrue);
+    },
+  );
 
   test('catalog is honest: no-IMAP providers are marked unsupported, Proton needs a bridge, Gmail/Outlook need OAuth', () {
     expect(mailProviderById('tuta')!.support, MailSupport.notSupported);
@@ -35,12 +44,18 @@ void main() {
     expect(mailProviderById('outlook')!.oauthProvider, 'microsoft_mail');
     expect(mailProviderById('outlook')!.smtpHost, 'smtp-mail.outlook.com');
     expect(mailProviderById('mailbox_org')!.verified, isTrue);
-    expect(mailProviderById('yandex')!.verified, isFalse); // flagged as unverified, not presented as fact
+    expect(
+      mailProviderById('yandex')!.verified,
+      isFalse,
+    ); // flagged as unverified, not presented as fact
   });
 
   test('detection comes from the catalog; unsupported providers are flagged; Gmail still allows an App Password', () async {
     expect((await detectMailSettings('me@tuta.com'))!.unsupported, isTrue);
-    expect((await detectMailSettings('me@mailbox.org'))!.imapHost, 'imap.mailbox.org');
+    expect(
+      (await detectMailSettings('me@mailbox.org'))!.imapHost,
+      'imap.mailbox.org',
+    );
     expect((await detectMailSettings('me@posteo.de'))!.smtpHost, 'posteo.de');
     expect((await detectMailSettings('me@web.de'))!.smtpPort, 587);
     final g = (await detectMailSettings('me@gmail.com'))!;
@@ -67,14 +82,25 @@ void main() {
 
   test('memory transport: move keeps content in the new folder; delete removes; attachments are fetched on demand', () async {
     final t = MemoryMailTransport()
-      ..addFolder('INBOX', uidValidity: 1, messages: [HeaderInfo(uid: 1, subject: 'a'), HeaderInfo(uid: 2, subject: 'b')])
+      ..addFolder(
+        'INBOX',
+        uidValidity: 1,
+        messages: [
+          HeaderInfo(uid: 1, subject: 'a'),
+          HeaderInfo(uid: 2, subject: 'b'),
+        ],
+      )
       ..addFolder('Archive', uidValidity: 1, messages: [])
       ..setBody('INBOX', 1, text: 'hi')
       ..addAttachment('INBOX', 1, name: 'x.txt', bytes: [1, 2, 3]);
     final body = await t.fetchBody('INBOX', 1);
     expect(body.attachments.single.name, 'x.txt');
     expect(body.attachments.single.size, 3);
-    expect(await t.fetchAttachment('INBOX', 1, body.attachments.single.id), [1, 2, 3]);
+    expect(await t.fetchAttachment('INBOX', 1, body.attachments.single.id), [
+      1,
+      2,
+      3,
+    ]);
     await expectLater(t.fetchAttachment('INBOX', 1, '99'), throwsStateError);
     await t.moveMessages('INBOX', [1], 'Archive');
     expect(await t.fetchUids('INBOX'), {2});
@@ -85,7 +111,13 @@ void main() {
   });
 
   group('SendQueue (messages are never lost)', () {
-    OutboxMessage m(String s) => OutboxMessage(fromName: 'Me', fromAddress: 'me@x.y', to: const ['a@b.c'], subject: s, body: 'hi');
+    OutboxMessage m(String s) => OutboxMessage(
+      fromName: 'Me',
+      fromAddress: 'me@x.y',
+      to: const ['a@b.c'],
+      subject: s,
+      body: 'hi',
+    );
 
     test('queued then sent; the queue empties', () async {
       final repo = MemoryOutboxRepository();
@@ -128,7 +160,10 @@ void main() {
       }
       now = now.add(const Duration(days: 1));
       final good = _Fake();
-      expect((await q.flush('a', good)).sent, 0); // exhausted: no automatic retry
+      expect(
+        (await q.flush('a', good)).sent,
+        0,
+      ); // exhausted: no automatic retry
       expect((await q.flush('a', good, force: true)).sent, 1);
       expect((await q.pending('b')).length, 1);
       await q.discard((await q.pending('b')).single.id);
@@ -136,10 +171,20 @@ void main() {
       expect(id, isNotEmpty);
     });
 
-    test('OutboxMessage JSON round-trips (it is what gets stored encrypted)', () {
-      final j = m('héllo বাংলা').toJson();
-      final back = OutboxMessage.fromJson(j);
-      expect([back.subject, back.to, back.body], ['héllo বাংলা', ['a@b.c'], 'hi']);
-    });
+    test(
+      'OutboxMessage JSON round-trips (it is what gets stored encrypted)',
+      () {
+        final j = m('héllo বাংলা').toJson();
+        final back = OutboxMessage.fromJson(j);
+        expect(
+          [back.subject, back.to, back.body],
+          [
+            'héllo বাংলা',
+            ['a@b.c'],
+            'hi',
+          ],
+        );
+      },
+    );
   });
 }

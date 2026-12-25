@@ -12,9 +12,13 @@ import 'package:http/testing.dart';
 class SeededStore implements SecureStore {
   final Map<String, String> m;
   SeededStore(this.m);
-  factory SeededStore.drive({bool welcomeDone = true, bool showDemo = false}) => SeededStore({
+  factory SeededStore.drive({bool welcomeDone = true, bool showDemo = false}) =>
+      SeededStore({
         if (welcomeDone || showDemo)
-          'aethryon.drive.settings': jsonEncode({if (welcomeDone) 'welcomeDone': true, if (showDemo) 'showDemo': true}),
+          'aethryon.drive.settings': jsonEncode({
+            if (welcomeDone) 'welcomeDone': true,
+            if (showDemo) 'showDemo': true,
+          }),
       });
   @override
   Future<String?> read(String key) async => m[key];
@@ -46,7 +50,8 @@ class FakeInfo implements AppInfo {
 }
 
 /// Every account is an in-memory drive holding one file named after the account.
-StorageAdapter memoryDrive(AccountRecord r) => MemoryStorageAdapter()..seedFile(r.id, '/${r.label} notes.txt', [1, 2, 3]);
+StorageAdapter memoryDrive(AccountRecord r) =>
+    MemoryStorageAdapter()..seedFile(r.id, '/${r.label} notes.txt', [1, 2, 3]);
 
 Future<void> acceptUnlessWrong(String url, String user, String password) async {
   if (password == 'wrong') throw ProviderHttpError(401, 'no');
@@ -71,8 +76,14 @@ DriveServices testServices({
     verifyWebDav: acceptUnlessWrong,
     adapterFactory: memoryDrive,
     brand: BrandServices.create(
-        store: st, opener: op, httpClient: client, info: FakeInfo(),
-        linksCacheKey: 'aethryon.drive.links', ausBaseUrl: '', appId: 'com.aethryon.drive_app'),
+      store: st,
+      opener: op,
+      httpClient: client,
+      info: FakeInfo(),
+      linksCacheKey: 'aethryon.drive.links',
+      ausBaseUrl: '',
+      appId: 'com.aethryon.drive_app',
+    ),
   );
 }
 
@@ -80,11 +91,35 @@ DriveServices testServices({
 Future<SeededStore> multiAccountStore() async {
   final store = SeededStore.drive();
   final v = AccountVault(store, 'aethryon.drive');
-  await v.save(AccountRecord(id: 'gd1', kind: 'gdrive', label: 'a@gmail.com', settings: {'username': 'a@gmail.com', 'clientId': 'c'}), secret: '');
-  await v.save(AccountRecord(id: 'gd2', kind: 'gdrive', label: 'b@gmail.com', settings: {'username': 'b@gmail.com', 'clientId': 'c'}), secret: '');
   await v.save(
-      AccountRecord(id: 'w1', kind: 'webdav', label: 'me @ cloud.example.com',
-          settings: {'url': 'https://cloud.example.com/remote.php/dav/files/me/', 'username': 'me'}),
-      secret: 'pw');
+    AccountRecord(
+      id: 'gd1',
+      kind: 'gdrive',
+      label: 'a@gmail.com',
+      settings: {'username': 'a@gmail.com', 'clientId': 'c'},
+    ),
+    secret: '',
+  );
+  await v.save(
+    AccountRecord(
+      id: 'gd2',
+      kind: 'gdrive',
+      label: 'b@gmail.com',
+      settings: {'username': 'b@gmail.com', 'clientId': 'c'},
+    ),
+    secret: '',
+  );
+  await v.save(
+    AccountRecord(
+      id: 'w1',
+      kind: 'webdav',
+      label: 'me @ cloud.example.com',
+      settings: {
+        'url': 'https://cloud.example.com/remote.php/dav/files/me/',
+        'username': 'me',
+      },
+    ),
+    secret: 'pw',
+  );
   return store;
 }

@@ -9,9 +9,28 @@ FolderRole inferFolderRole(String path) {
   final p = path.trim().toLowerCase();
   if (p == 'inbox') return FolderRole.inbox;
   final leaf = p.split(RegExp(r'[/.\\]')).last.trim();
-  const sent = {'sent', 'sent items', 'sent mail', 'sent messages', 'gesendet', 'gesendete objekte', 'gesendete elemente', 'envoyés', 'enviados'};
+  const sent = {
+    'sent',
+    'sent items',
+    'sent mail',
+    'sent messages',
+    'gesendet',
+    'gesendete objekte',
+    'gesendete elemente',
+    'envoyés',
+    'enviados',
+  };
   const drafts = {'drafts', 'draft', 'entwürfe', 'brouillons', 'borradores'};
-  const trash = {'trash', 'deleted items', 'deleted messages', 'bin', 'papierkorb', 'corbeille', 'papelera', 'gelöschte elemente'};
+  const trash = {
+    'trash',
+    'deleted items',
+    'deleted messages',
+    'bin',
+    'papierkorb',
+    'corbeille',
+    'papelera',
+    'gelöschte elemente',
+  };
   const archive = {'archive', 'archives', 'all mail', 'archiv', 'archivo'};
   const junk = {'junk', 'spam', 'junk e-mail', 'junk email', 'bulk mail'};
   if (sent.contains(leaf)) return FolderRole.sent;
@@ -24,7 +43,9 @@ FolderRole inferFolderRole(String path) {
 
 String folderDisplayName(String path) {
   if (path.toUpperCase() == 'INBOX') return 'Inbox';
-  final leaf = path.split(RegExp(r'[/.\\]')).where((e) => e.isNotEmpty).lastOrNull ?? path;
+  final leaf =
+      path.split(RegExp(r'[/.\\]')).where((e) => e.isNotEmpty).lastOrNull ??
+      path;
   return leaf;
 }
 
@@ -42,7 +63,12 @@ class AttachmentInfo {
   final String name;
   final String mimeType;
   final int size;
-  const AttachmentInfo({required this.id, required this.name, this.mimeType = 'application/octet-stream', this.size = 0});
+  const AttachmentInfo({
+    required this.id,
+    required this.name,
+    this.mimeType = 'application/octet-stream',
+    this.size = 0,
+  });
 }
 
 class HeaderInfo {
@@ -75,8 +101,18 @@ abstract class MailTransport {
   Future<String> capabilityLine();
   Future<List<FolderInfo>> listFolders();
   Future<FolderInfo> select(String path);
-  Future<List<HeaderInfo>> fetchHeaders(String path, {required int fromUid, int? limit});
-  Future<void> setFlags(String path, List<int> uids, {Set<String> add = const {}, Set<String> remove = const {}});
+  Future<List<HeaderInfo>> fetchHeaders(
+    String path, {
+    required int fromUid,
+    int? limit,
+  });
+  Future<void> setFlags(
+    String path,
+    List<int> uids, {
+    Set<String> add = const {},
+    Set<String> remove = const {},
+  });
+
   /// Full body of one message (never cached to disk by the app: memory only).
   Future<MessageBody> fetchBody(String path, int uid);
 
@@ -85,7 +121,10 @@ abstract class MailTransport {
 
   /// Flags of all messages, or only those changed since [changedSinceModSeq]
   /// when the server supports CONDSTORE (the transport may return all).
-  Future<Map<int, Set<String>>> fetchFlags(String path, {int? changedSinceModSeq});
+  Future<Map<int, Set<String>>> fetchFlags(
+    String path, {
+    int? changedSinceModSeq,
+  });
 
   /// Moves messages between folders (archive, trash, ...). Uids in [fromPath] become invalid.
   Future<void> moveMessages(String fromPath, List<int> uids, String toPath);
