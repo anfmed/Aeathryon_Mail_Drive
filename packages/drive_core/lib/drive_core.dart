@@ -16,3 +16,4 @@ export 'src/google_drive_adapter.dart';
 export 'src/file_io.dart';
 export 'src/self_test.dart';
 export 'src/transfer_controller.dart';
+export 'src/drive_catalog.dart';

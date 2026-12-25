@@ -110,6 +110,12 @@ jobs:
               sed -i 's/L"${{ matrix.app }}"/L"${{ matrix.title }}"/' windows/runner/main.cpp || echo "::warning::could not set window title"
               grep -n 'Aethryon' windows/runner/main.cpp || true ;;
           esac
+      - name: App icon (best effort; the app still builds with the default icon if this fails)
+        shell: bash
+        working-directory: apps/${{ matrix.app }}
+        run: |
+          flutter pub get
+          dart run flutter_launcher_icons || echo "::warning::could not generate launcher icons for ${{ matrix.target }}"
       - name: Build
         shell: bash
         working-directory: apps/${{ matrix.app }}

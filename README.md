@@ -1,4 +1,6 @@
-# Aethryon — repository (multi-email + multi-drive client)
+# Aethryon — all-in-one multi-email + multi-drive client
+
+তালিকা: `docs/PROVIDER_REFERENCE.md` (২২ email, ৩৪ storage; প্রতিটিতে যাচাই-অবস্থা)।
 দুটি স্বতন্ত্র অ্যাপ (Aethryon Drive, Aethryon Mail) + shared foundation। Web নয়।
 **অবস্থা: লেখা হয়েছে; CI-তে এখনো সবুজ প্রমাণিত নয়।** → `docs/KNOWN_LIMITATIONS.md` · **বাকি phase: `docs/ROADMAP_REMAINING.md`**
 **আপনার করণীয় তালিকা: `docs/USER_ACTION_CHECKLIST.md`**

@@ -105,3 +105,16 @@ Local-only অ্যাপের CASA-ছাড় আছে কি না (S26 
 | 067 | **Google Drive adapter** (REST v3, resumable, trash, export-as-PDF)। blind-লেখা → capability `partial`, self-test আছে | G3 + G7 | — |
 | 068 | **Central links = AUS চুক্তি হুবহু** (`schema_version 1`, `config_version` কমবে না, দুই URL-ই বৈধ নইলে পুরো document বাতিল, ETag/304, ≤৮ KiB, public host); AUS URL অ্যাপে বিল্ট-ইন। ADR-055/056-এর "প্রতি-ঘর" নিয়ম **বাতিল** (চুক্তি atomic চায়) | — | মালিকের `central-links.md` |
 | 069 | WebDAV: শুধু server-নাম লিখলে Nextcloud ধরা হয় (`/remote.php/dav/files/<user>/` যোগ); নিজস্ব path থাকলে যেমন আছে | G3 | — |
+
+---
+# v13: সব-একসাথে (all-in-one client) — প্রদানকারী-তালিকা, MEGA, সব-drive, Mail-এর পূর্ণ কাজ
+| ADR | সিদ্ধান্ত | লক্ষ্য | টীকা |
+|---|---|---|---|
+| 070 | **Provider catalog = একমাত্র সত্য-উৎস** (`mail_core/provider_catalog.dart`, `drive_core/drive_catalog.dart`): স্বয়ংক্রিয় server-শনাক্তকরণ, Add-account তালিকা, সব নথি এ থেকেই; প্রতিটি তথ্যে **"যাচাইকৃত/অযাচাইকৃত"** চিহ্ন; `docs/PROVIDER_REFERENCE.md` স্বয়ংক্রিয়ভাবে বানানো | মূল লক্ষ্য + G7 | মোট ২২ email + ৩৪ storage; যাচাইকৃত ১০/২২ |
+| 071 | **MEGA = MEGAcmd-এর WebDAV সেতু (desktop)**, নিজস্ব MEGA-protocol নয়: MEGA end-to-end encrypted; নিজে প্রোটোকল/ক্রিপ্টো লেখা blind হতো ও আপনার password অ্যাপে ঢুকত। MEGAcmd `webdav` কমান্ড local-only, port 4443 (MEGA-র নথি থেকে যাচাইকৃত) | G6 > সুবিধা | ফোনে নেই (ব্যাখ্যাসহ) |
+| 072 | **rclone-সেতু** (desktop): Jottacloud, Zoho, B2/S3 ইত্যাদি আজই; native adapter পরে | G7 | অযাচাইকৃত |
+| 073 | **Cryptomator-নথির ১৪+ WebDAV-ঠিকানা** (Koofr, pCloud EU/US, Yandex Disk, HiDrive, GMX/WEB.DE Cloud, MagentaCLOUD, mailbox.org, Mail.ru Cloud, kDrive, Icedrive, STACK, SWITCHdrive, wölkli, Seafile…) preset হিসেবে; secondary সূত্র বলে চিহ্নিত। Yandex: ২২ জুন ২০২৬ থেকে 360-plan লাগে (Yandex-এর নিজের পাতা) | মূল লক্ষ্য | — |
+| 074 | **"All drives"** — সব account একসঙ্গে, প্রতিটির ব্যবহৃত/মোট জায়গাসহ; এক account-এ quota না পেলে বাকিরা অক্ষত | মূল লক্ষ্য | — |
+| 075 | **Mail পূর্ণ কাজ:** folder (নাম থেকে ভূমিকা-শনাক্ত), পড়া/না-পড়া, flag, Archive, Delete (Trash থাকলে সেখানে — পুনরুদ্ধারযোগ্য; না থাকলে স্পষ্ট নিশ্চিতকরণ), attachment (চাহিদা-মতো, নিরাপদ নামে, overwrite নয়) | G3 | IMAP-পথ blind (`UNVERIFIED-API`) |
+| 076 | **স্থায়ী Outbox:** "আগে queue, পরে পাঠানো"; ব্যর্থ মেইল এনক্রিপ্টেড DB-তে থাকে, 1,2,4..60 মিনিট backoff, ৮ বারের পর মানুষের সিদ্ধান্ত (Retry/Delete); একই item একসঙ্গে দুবার যায় না | G6 | schema-র `outbox` table ব্যবহৃত |
+| 077 | **আইকন:** আপনার logo অপরিবর্তিত + কোণে ছোট ব্যাজ (D / M) যাতে দুই অ্যাপ আলাদা চেনা যায়; `flutter_launcher_icons` CI-তে (best effort) | G7 | — |

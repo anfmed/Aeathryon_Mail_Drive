@@ -4,6 +4,8 @@ import 'package:flutter/material.dart';
 import 'package:mail_core/mail_core.dart';
 import 'package:mail_imap/mail_imap.dart';
 
+import 'package:aethryon_store/aethryon_store.dart' show SqliteOutbox;
+
 import 'demo.dart';
 import 'services.dart';
 
@@ -12,12 +14,9 @@ class MailSession {
   final MailStore store;
   final String fromAddress;
   final bool persistent;
-  MailSession(
-    this.transport,
-    this.store,
-    this.fromAddress, {
-    this.persistent = false,
-  });
+  final SendQueue queue;
+  MailSession(this.transport, this.store, this.fromAddress, {this.persistent = false, SendQueue? queue})
+      : queue = queue ?? SendQueue(MemoryOutboxRepository());
 }
 
 /// The "client" (provider family) an account belongs to: google, yahoo, icloud, microsoft, other...
@@ -31,10 +30,7 @@ String clientIdOf(AccountRecord r) {
 String clientLabelOf(String id) => id == 'demo' ? 'Demo' : clientLabel(id);
 
 /// Groups accounts by client, keeping first-seen order. The demo account is only included on request.
-List<SwitcherClient> groupClients(
-  List<AccountRecord> records, {
-  required bool showDemo,
-}) {
+List<SwitcherClient> groupClients(List<AccountRecord> records, {required bool showDemo}) {
   final order = <String>[];
   final map = <String, List<SwitcherAccount>>{};
   void add(String client, String id, String label) {
@@ -49,11 +45,7 @@ List<SwitcherClient> groupClients(
   return [
     for (final c in order)
       SwitcherClient(
-        id: c,
-        label: clientLabelOf(c),
-        icon: c == 'demo' ? Icons.science_outlined : Icons.alternate_email,
-        accounts: map[c]!,
-      ),
+          id: c, label: clientLabelOf(c), icon: c == 'demo' ? Icons.science_outlined : Icons.alternate_email, accounts: map[c]!),
   ];
 }
 
@@ -61,19 +53,12 @@ class MailAccounts {
   final MailServices services;
   final AccountVault vault;
   final Map<String, MailSession> _sessions = {};
-  MailAccounts(this.services)
-    : vault = AccountVault(services.secureStore, 'aethryon.mail');
+  MailAccounts(this.services) : vault = AccountVault(services.secureStore, 'aethryon.mail');
 
   Future<List<AccountRecord>> list() => vault.list();
 
   MailSession demoSession() => _sessions.putIfAbsent(
-    demoAccount,
-    () => MailSession(
-      buildDemoTransport(),
-      MemoryMailStore(),
-      'demo@example.invalid',
-    ),
-  );
+      demoAccount, () => MailSession(buildDemoTransport(), MemoryMailStore(), 'demo@example.invalid'));
 
   MailSession sessionFor(String id, List<AccountRecord> records, MailDb db) {
     if (id == demoAccount) return demoSession();
@@ -98,31 +83,14 @@ class MailAccounts {
           clientId: s['clientId']!,
           clientSecretProvider: () => vault.secret(id),
         );
-        transport = services.transportFactory(
-          config,
-          () => src.accessToken(id),
-          useOAuth: true,
-        );
+        transport = services.transportFactory(config, () => src.accessToken(id), useOAuth: true);
       } else {
-        transport = services.transportFactory(
-          config,
-          () async => (await vault.secret(id)) ?? '',
-          useOAuth: false,
-        );
+        transport = services.transportFactory(config, () async => (await vault.secret(id)) ?? '', useOAuth: false);
       }
       final persisted = db.store;
       if (persisted != null) {
-        persisted.registerAccount(
-          id,
-          s['profile'] ?? 'generic_imap',
-          s['username']!,
-        );
-        return MailSession(
-          transport,
-          persisted,
-          s['username']!,
-          persistent: true,
-        );
+        persisted.registerAccount(id, s['profile'] ?? 'generic_imap', s['username']!);
+        return MailSession(transport, persisted, s['username']!, persistent: true, queue: SendQueue(SqliteOutbox(persisted.db)));
       }
       return MailSession(transport, MemoryMailStore(), s['username']!);
     });
@@ -138,8 +106,7 @@ class MailAccounts {
 
 String explainMailError(Object e) {
   if (e is OAuthError) {
-    if (e.code == 'reauth_required')
-      return 'Please sign in again for this account.';
+    if (e.code == 'reauth_required') return 'Please sign in again for this account.';
     if (e.code == 'access_denied') return 'Sign-in was cancelled.';
     return 'Sign-in failed (${e.code}).';
   }
@@ -171,17 +138,10 @@ class AccountsScreen extends StatelessWidget {
       builder: (c) => AlertDialog(
         title: Text('Remove $name?'),
         content: const Text(
-          'This removes the account, its saved password/sign-in and its saved mail headers from this device. Your mailbox is not touched.',
-        ),
+            'This removes the account, its saved password/sign-in and its saved mail headers from this device. Your mailbox is not touched.'),
         actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(c, false),
-            child: const Text('Cancel'),
-          ),
-          FilledButton(
-            onPressed: () => Navigator.pop(c, true),
-            child: const Text('Remove'),
-          ),
+          TextButton(onPressed: () => Navigator.pop(c, false), child: const Text('Cancel')),
+          FilledButton(onPressed: () => Navigator.pop(c, true), child: const Text('Remove')),
         ],
       ),
     );
@@ -202,42 +162,29 @@ class AccountsScreen extends StatelessWidget {
       ),
       body: groups.isEmpty
           ? const Center(child: Text('No accounts yet. Tap "Add account".'))
-          : ListView(
-              children: [
-                for (final g in groups) ...[
-                  Padding(
-                    padding: const EdgeInsets.fromLTRB(
-                      Space.l,
-                      Space.l,
-                      Space.l,
-                      Space.xs,
-                    ),
-                    child: Text(
-                      '${g.label} (${g.accounts.length})',
-                      style: Theme.of(context).textTheme.titleSmall,
-                    ),
+          : ListView(children: [
+              for (final g in groups) ...[
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(Space.l, Space.l, Space.l, Space.xs),
+                  child: Text('${g.label} (${g.accounts.length})', style: Theme.of(context).textTheme.titleSmall),
+                ),
+                for (final a in g.accounts)
+                  ListTile(
+                    leading: AccountAvatar(a.label, radius: 16),
+                    title: Text(a.label),
+                    subtitle: a.id == demoAccount ? const Text('Sample mail (in memory)') : null,
+                    selected: selected == a.id,
+                    onTap: () => onSelect(a.id),
+                    trailing: a.id == demoAccount
+                        ? null
+                        : IconButton(
+                            icon: const Icon(Icons.delete_outline),
+                            tooltip: 'Remove ${a.label}',
+                            onPressed: () => _confirmRemove(context, byId[a.id]!),
+                          ),
                   ),
-                  for (final a in g.accounts)
-                    ListTile(
-                      leading: AccountAvatar(a.label, radius: 16),
-                      title: Text(a.label),
-                      subtitle: a.id == demoAccount
-                          ? const Text('Sample mail (in memory)')
-                          : null,
-                      selected: selected == a.id,
-                      onTap: () => onSelect(a.id),
-                      trailing: a.id == demoAccount
-                          ? null
-                          : IconButton(
-                              icon: const Icon(Icons.delete_outline),
-                              tooltip: 'Remove ${a.label}',
-                              onPressed: () =>
-                                  _confirmRemove(context, byId[a.id]!),
-                            ),
-                    ),
-                ],
               ],
-            ),
+            ]),
     );
   }
 }

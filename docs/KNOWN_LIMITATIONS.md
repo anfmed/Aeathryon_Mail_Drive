@@ -41,3 +41,15 @@
 31. Yahoo/AOL/GMX/Zoho/Fastmail-এর বিল্ট-ইন server-নাম সাধারণ জ্ঞান থেকে — প্রথম ব্যবহারে সংযোগ-পরীক্ষা ভুল ধরবে; আসল পাতা মিলিয়ে দেখা হয়নি।
 32. MEGA: নেই (তালিকায় "Coming soon")।
 33. Windows Drive Diagnostics-এ "First frame: n/a" দেখা গেছে (`MEASURED_RESULTS.md`)।
+34. **v11-লগ (আসল CI):** Mail ২৪/২৪, design ৫/৫, brand ৮/৮, store ১৩/১৩ (**এনক্রিপ্টেড-DB hook সচল**; আগের "store_test লোড হয় না" = `drive_core` compile-ত্রুটির পরোক্ষ ফল), Drive ১৫/১৭। বাকি ৩টি ছিল **টেস্টের ভুল** (resumable-টেস্টের mock "status query"-কে ডেটা-chunk ধরেছিল; পঞ্চম বোতাম ৬০০dp পর্দার বাইরে; Shell async হওয়ায় pumpAndSettle লাগে) — v12-এ ঠিক।
+
+## v13 — সবকিছু একসঙ্গে (অ-কম্পাইলকৃত, অচালিত; প্রথম CI-রানই যাচাই)
+35. **আগের তালিকার বাকি কাজ — এখন কী হয়েছে:** MEGA ✔ (MEGAcmd-সেতুতে, desktop; native নয়) · Drive "সব account" ✔ · Mail folder/পড়া/flag/archive/delete/attachment ✔ · স্থায়ী outbox ✔ · অ্যাপ-আইকন ✔ (CI-তে best-effort) · সব সম্ভাব্য provider-এর তালিকা ✔ (`PROVIDER_REFERENCE.md`).
+36. **নতুন IMAP কল blind (`UNVERIFIED-API`)**: `uidStore`(flags), `uidMove`, `expunge`, `getPart/decodeContentBinary`(attachment ডাউনলোড); attachment-তালিকা `dynamic` দিয়ে (নাম না মিললে "attachment নেই" দেখায়, build ভাঙে না)। **আসল server-এ কখনো চলেনি।**
+37. **MEGA ফোনে নেই** (MEGAcmd desktop-only) এবং MEGAcmd চালু রাখতে হয়; MEGA-র native protocol বানানো হয়নি (ADR-071)।
+38. **Provider-তালিকার ১২/২২ email ও ১২/৩৪ storage তথ্য অযাচাইকৃত** (সাধারণ জ্ঞান); প্রতিটি সারিতে স্পষ্ট লেখা। pCloud/Koofr ইত্যাদি WebDAV-ঠিকানা secondary সূত্র (Cryptomator নথি); আসল account-এ চেষ্টা হয়নি।
+39. Email: Tuta/HEY "IMAP নেই" এবং Drive: iCloud/Proton/Sync/Tresorit "public API নেই" — সাধারণ জ্ঞান, এখনকার সূত্রে পুনর্যাচাই হয়নি (সারিতে লেখা)।
+40. Outbox-এ **শুধু plain-text মেইল** (attachment-সহ পাঠানো, reply/forward, draft-সংরক্ষণ নেই)। বার্তা-মুছলে Trash-এ যায়; "Trash খালি করা" ও "Junk/Spam সরানো" বোতাম নেই।
+41. Mail-এ ফোল্ডার তৈরি/নাম বদল/মেইল-search UI নেই; ফোল্ডার-সরানো কেবল Archive/Trash-এ।
+42. আইকন-ব্যাজ আমার আঁকা (D/M অক্ষর); আপনার logo নিজে অপরিবর্তিত। Linux আইকন তৈরি হয় না (tool-এর সীমা)।
+43. **Google Drive-এ Docs/Sheets শুধু PDF হিসেবে ডাউনলোড; আপলোডে রূপান্তর নেই।**

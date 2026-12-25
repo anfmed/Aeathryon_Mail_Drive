@@ -87,3 +87,13 @@ git pull
 5. ☐ Drive → Nextcloud/WebDAV (শুধু server-নাম + user + password)।
 6. ☐ ফোনের **PSS** সংখ্যা পাঠান (`docs/MEASURED_RESULTS.md`-এর শেষ ধাপ)।
 7. ☐ ✘ **অ্যাপ-আইকন:** আমি দেখেছি অ্যাপ এখনো Flutter-এর ডিফল্ট আইকন ও "Aethryon"-নামে নয়? screenshot-এ নাম ঠিক আছে; আইকন আলাদা কাজ — আপনার logo থেকে বানাতে বললে করব।
+
+## v13 — ZIP বসানোর পর (সবকিছু একসঙ্গে)
+1. ☐ **আগে `git pull`, তারপর ZIP overwrite**, `git add -A`, commit, push (§০ — `-X ours` নয়)।
+2. ☐ `ci` (অতিরিক্ত পরীক্ষা-সহ) → ব্যর্থ test-এর **নাম + প্রথম ত্রুটি-অংশ** পাঠান। এই ZIP-এ ~৪০টি নতুন test।
+3. ☐ **Mail-এ আসল পরীক্ষা (ফোনে):** নিজের email দিয়ে sign-in → inbox → মেইল খুলুন → পড়া/না-পড়া, Archive, Delete → attachment Save → Compose পাঠান। **কোনটা কাজ করল না তার ত্রুটি-বার্তা অক্ষরে অক্ষরে** (এগুলোই নতুন blind IMAP কোডের প্রথম আসল পরীক্ষা)।
+4. ☐ **Outbox পরীক্ষা:** বিমান-মোড চালু রেখে মেইল পাঠান → "saved in the Outbox" আসে? বিমান-মোড বন্ধ করে "Retry now" → যায়?
+5. ☐ **Drive:** দ্বিতীয় account যোগ → **All drives** দেখুন। একটি Koofr/Yandex/pCloud থাকলে তার preset চেষ্টা করুন।
+6. ☐ **MEGA (PC-তে):** `docs`-এর গাইড: MEGAcmd ইনস্টল → `mega-login` → `mega-webdav /` → ছাপা `http://127.0.0.1:4443/...` ঠিকানা অ্যাপে বসান।
+7. ☐ **আইকন:** build-এর পর APK/Windows-এ আইকন বদলেছে কি না (CI লগে `App icon` ধাপের warning থাকলে পাঠান)।
+8. ☐ `docs/PROVIDER_REFERENCE.md` দেখুন — আপনার চেনা কোনো provider ভুল/অনুপস্থিত থাকলে বলুন, catalog-এ যোগ হবে।

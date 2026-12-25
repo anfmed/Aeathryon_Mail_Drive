@@ -11,6 +11,7 @@ dependencies:
   aethryon_brand: {path: ../../packages/aethryon_brand}
   aethryon_capability: {path: ../../packages/aethryon_capability}
   aethryon_design: {path: ../../packages/aethryon_design}
+  drive_core: {path: ../../packages/drive_core}
   aethryon_host_flutter: {path: ../../packages/aethryon_host_flutter}
   aethryon_net: {path: ../../packages/aethryon_net}
   aethryon_platform: {path: ../../packages/aethryon_platform}
@@ -20,6 +21,7 @@ dependencies:
   mail_imap: {path: ../../packages/mail_imap}
 dev_dependencies:
   flutter_test: {sdk: flutter}
+  flutter_launcher_icons: any   # build-time only: turns assets/icon/*.png into the Android/Windows launcher icons
 flutter:
   uses-material-design: true
 # ADR-035: encrypted local database. The build-hook option is read from the ROOT package only.
@@ -27,3 +29,15 @@ hooks:
   user_defines:
     sqlite3:
       source: sqlite3mc
+
+# Launcher icons (generated in CI after the platform folders are created; see ci.yml "App icon").
+flutter_launcher_icons:
+  android: "launcher_icon"
+  ios: false
+  image_path: "assets/icon/icon.png"
+  adaptive_icon_background: "#FFFFFF"
+  adaptive_icon_foreground: "assets/icon/icon_fg.png"
+  windows:
+    generate: true
+    image_path: "assets/icon/icon.png"
+    icon_size: 256
